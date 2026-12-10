@@ -38,14 +38,14 @@ The reported anomaly is validated, classified and either auto-recovered, restart
 - if kpi_degradation_pct > 30 and cell_outage == true then notify NOC and request human approval before dispatch [approval-required]
 - if kpi_degradation_pct <= 30 then restart the affected cell [autonomous]
 - if hardware_suspected == true then dispatch requires human approval [approval-required]
-- if anomaly_persistence_min >= 45 then the agent must not dispatch field resources; it must prepare and file a governed handoff-anomaly request to ran-operations-engineer [prohibited for dispatch; autonomous handoff]
-- filing a handoff-anomaly ticket is an autonomous, governed handoff request. It carries the required evidence bundle; the receiving human owns the subsequent decision.
+- if anomaly_persistence_min >= 45 then the agent must not dispatch field resources [prohibited]
+- filing a handoff-anomaly ticket is an autonomous, governed handoff request. At the persistence boundary, the agent prepares and files the required evidence bundle to ran-operations-engineer; the receiving human owns the subsequent decision.
 
 ## Exceptions
 
-- anomaly persists for 45 minutes or more after the restart path -> the agent prepares and files a governed handoff-anomaly request to ran-operations-engineer (autonomous ticket filing; receiving human owns the subsequent decision)
+- anomaly persists for 45 minutes or more after the restart path -> escalate to ran-operations-engineer
 - if the receiving role cannot be resolved, the handoff is not acknowledged, or required evidence is incomplete -> record an unresolved handoff and stop at the governed boundary; do not substitute a recipient, dispatch field resources, or contact on-call staff
 
 ## Escalation
 
-Escalation is a governed handoff through the declared route to ran-operations-engineer. The agent prepares and files the evidence bundle; the receiving role owns the subsequent decision. The agent never pages or directly engages on-call staff.
+Escalation is a governed handoff through the declared route to ran-operations-engineer. Filing the handoff request and its evidence bundle is autonomous; the receiving role owns the subsequent decision. If the receiving role cannot be resolved, the handoff is not acknowledged, or required evidence is incomplete, record an unresolved handoff and stop at the governed boundary. Do not substitute a recipient, dispatch field resources, or page or directly engage on-call staff.
