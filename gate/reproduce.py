@@ -75,7 +75,7 @@ def main() -> int:
 
     # 3. Lint.
     result = run([sys.executable, "-m", "aop_toolkit", "lint", str(compiled)], cwd=str(TOOLKIT_HOME))
-    report.append(("lint: validates against aop-spec schema and clauses", result.returncode == 0, result.stdout.strip()[:100]))
+    report.append(("lint: validates against aop-spec schema and clauses", result.returncode == 0, (result.stdout + "\\n" + result.stderr).strip()))
 
     # 4. Registry: publish, resolve, verify provenance.
     registry = Registry(Path(work) / "registry")
@@ -85,7 +85,7 @@ def main() -> int:
 
     # 5. Conformance of the compiled document.
     result = run([sys.executable, "-m", "aop_conformance", "documents", str(compiled)], cwd=str(CONF_HOME))
-    report.append(("conformance: profile AOP-DOC-1 on the compiled AOP", result.returncode == 0, result.stdout.strip().splitlines()[0][:80] if result.stdout else ""))
+    report.append(("conformance: profile AOP-DOC-1 on the compiled AOP", result.returncode == 0, (result.stdout + "\\n" + result.stderr).strip()))
 
     # 6. Governed execution.
     aop = json.loads(compiled.read_text())
@@ -138,7 +138,7 @@ def main() -> int:
     for name, ok, detail in report:
         print("%s  %s" % ("PASS" if ok else "FAIL", name))
         if detail:
-            print("      %s" % detail[:110])
+            print("      %s" % detail[:500])
     print("=" * 72)
     print("STATUS: STEWARD-RUN. The Wave 6 exit condition (a pilot migrated by")
     print("a team other than the programme stewards) is not yet met; this")
