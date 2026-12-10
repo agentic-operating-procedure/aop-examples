@@ -248,7 +248,17 @@
         }
       ]
     },
-    "replay": true
+    "replay": true,
+    "authorized_authority_deltas": [
+      {
+        "action": "handoff-anomaly",
+        "condition": "anomaly_persistence_min >= 45",
+        "human_authority": "approval-required",
+        "agent_authority": "autonomous",
+        "governance_reference": "aop-governance/ADR-0014",
+        "rationale": "G1 P1 authorises the agent to prepare and file the governed handoff request at the persistence boundary; the receiving ran-operations-engineer owns the subsequent decision."
+      }
+    ]
   },
   "process_alignment": {
     "process_gap": "Contribution accepted (dea-catalog-business-processes PR #233, merged 2026-11-07; dea:process-manage-ran-anomaly-triage). The catalog's workflow promotes contributions to canonical entities:process-* entries on maintainer reclassification, which is pending. On assignment, replace this gap with the published processes:process-* reference per CG-PA-4.",
