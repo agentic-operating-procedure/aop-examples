@@ -96,6 +96,16 @@ def main() -> int:
     runtime = Runtime(aop, str(record_path))
     agent = ScriptedAgent()
     case_list = [json.loads(l) for l in cases.read_text().splitlines() if l.strip()]
+    persistent_cases = [c for c in case_list if c.get("context", {}).get("anomaly_persistence_min", 0) >= 45]
+    from aop_harness.guardrail import Guardrail
+    guardrail = Guardrail(aop)
+    boundary_checks = []
+    for case in persistent_cases:
+        variant, _ = guardrail.match_variant(case.get("context", {}))
+        handoff = guardrail.authorise(variant, "handoff-anomaly", case.get("context", {}))
+        dispatch = guardrail.authorise(variant, "dispatch-field-crew", case.get("context", {}))
+        boundary_checks.append(handoff["decision"] == "execute" and dispatch["decision"] == "prohibit")
+    report.append(("G1 boundary: persistence handoff autonomous; field dispatch prohibited", bool(persistent_cases) and all(boundary_checks), "%d persistent cases checked" % len(persistent_cases)))
     for case in case_list:
         runtime.run_case(case, agent)
     stats = dict(runtime.stats)
