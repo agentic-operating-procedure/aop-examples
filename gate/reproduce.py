@@ -53,7 +53,7 @@ def main() -> int:
     report: list[tuple[str, bool, str]] = []
     work = tempfile.mkdtemp(prefix="aop-wave6-gate-")
     cases = EXAMPLES_HOME / "corpus" / "ran-anomaly-cases.jsonl"
-    compiled = Path(work) / "AP-RAN-014.json"
+    compiled = EXAMPLES_HOME / "compiled" / "AP-RAN-014-v022.json"
     record_path = Path(work) / "case-record.jsonl"
 
     # 1. Corpus regeneration is deterministic.
@@ -66,9 +66,12 @@ def main() -> int:
                   "--sop", str(EXAMPLES_HOME / "sop/rb-ran-014.md"),
                   "--cases", str(cases),
                   "--manifest", str(EXAMPLES_HOME / "manifests/ran-anomaly.json"),
-                  "--version", "v0.1.0", "--out", str(compiled)], cwd=str(TOOLKIT_HOME))
+                  "--version", "v0.2.2", "--out", str(compiled)], cwd=str(TOOLKIT_HOME))
     ok = result.returncode == 0 and compiled.exists()
-    report.append(("compile: classic SOP + corpus + manifest -> AP-RAN-014", ok, result.stderr.strip()[:100]))
+    if ok:
+        built = json.loads(compiled.read_text())
+        ok = built.get("version") == "v0.2.2" and built.get("provenance", {}).get("source_sop") == "ran-anomaly-management/RB-RAN-014@v8" and not built.get("provenance", {}).get("policy_conflicts")
+    report.append(("compile: SOP v8 + ratified manifest -> AP-RAN-014@v0.2.2 without policy conflicts", ok, result.stderr.strip()[:100]))
 
     # 3. Lint.
     result = run([sys.executable, "-m", "aop_toolkit", "lint", str(compiled)], cwd=str(TOOLKIT_HOME))
@@ -86,6 +89,10 @@ def main() -> int:
 
     # 6. Governed execution.
     aop = json.loads(compiled.read_text())
+    routes = aop.get("coordination", {}).get("escalation_routes", [])
+    route_roles = {r.get("target_role") for r in routes}
+    governance_ok = route_roles == {"ran-operations-engineer"} and "on-call-ran-engineer" not in json.dumps(aop.get("coordination", {}))
+    report.append(("governance: canonical R1 recipient only; no on-call substitute route", governance_ok, json.dumps(sorted(route_roles))))
     runtime = Runtime(aop, str(record_path))
     agent = ScriptedAgent()
     case_list = [json.loads(l) for l in cases.read_text().splitlines() if l.strip()]
@@ -103,6 +110,8 @@ def main() -> int:
     bl = baseline(case_list)
     shadow = shadow_evaluate(str(compiled), str(cases), str(HARNESS_HOME))
     reading = compare_with_baseline(shadow, bl)
+    report.append(("shadow: no authority violations", len(shadow["authority_violations"]) == 0, "%d violations" % len(shadow["authority_violations"])))
+    report.append(("shadow: R1 only as approval recipient", shadow["approver_roles"] == ["ran-operations-engineer"], json.dumps(shadow["approver_roles"])))
     report.append(("shadow: agreement %s against the human baseline (band 0.85)" % shadow["agreement_rate"],
                    reading["within_band"],
                    "violations %d, conservative deviations %d" % (len(shadow["authority_violations"]), len(shadow["conservative_deviations"]))))
