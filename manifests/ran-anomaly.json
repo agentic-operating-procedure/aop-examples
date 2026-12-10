@@ -7,8 +7,7 @@
     "severity_score >= 85": {
       "authority": "approval-required",
       "applies_to": [
-        "dispatch-field-crew",
-        "handoff-anomaly"
+        "dispatch-field-crew"
       ]
     },
     "kpi_degradation_pct > 30 and cell_outage == true": {
@@ -31,10 +30,9 @@
       ]
     },
     "anomaly_persistence_min >= 45": {
-      "authority": "approval-required",
+      "authority": "prohibited",
       "applies_to": [
-        "dispatch-field-crew",
-        "handoff-anomaly"
+        "dispatch-field-crew"
       ]
     }
   },
@@ -85,7 +83,7 @@
       "minimum_authority_class": "autonomous"
     },
     {
-      "condition": "The action notifies the NOC, escalates at high severity, or dispatches external resources",
+      "condition": "The action notifies the NOC during a mass event or dispatches external resources",
       "minimum_authority_class": "approval-required"
     }
   ],
@@ -124,10 +122,6 @@
       "actions": [
         "notify-noc"
       ]
-    },
-    {
-      "id": "ran-anomaly-management/SK-ESCALATE-ANOMALY@v1.0.0",
-      "credential_class": "ticketing-write"
     },
     {
       "id": "ran-anomaly-management/SK-DISPATCH-FIELD-CREW@v1.1.0",
@@ -198,8 +192,8 @@
         "from": "noc-ai-agent",
         "to": "ran-operations-engineer",
         "kind": "approval",
-        "payload": "evidence bundle with proposed dispatch or escalation, triggering rule, provenance and baseline comparison",
-        "acknowledgement": "approve, reject, request changes or defer; recorded in the case record"
+        "payload": "governed handoff request with required evidence bundle, triggering rule, provenance and case context; any subsequent dispatch decision is made by the receiving human",
+        "acknowledgement": "The receiving ran-operations-engineer acknowledges the handoff and records approve, reject, request changes or defer. If the role cannot be resolved, acknowledgement is absent, or required evidence is incomplete, record an unresolved handoff and stop; do not substitute a recipient or contact on-call staff."
       },
       {
         "from": "noc-ai-agent",
@@ -214,11 +208,6 @@
         "authority_class": "approval-required",
         "target_role": "ran-operations-engineer",
         "evidence_bundle": "standard dispatch bundle per evidence-bundle.schema.json"
-      },
-      {
-        "authority_class": "unknown",
-        "target_role": "on-call-ran-engineer",
-        "evidence_bundle": "full trace bundle with case context snapshot"
       }
     ]
   },
@@ -259,7 +248,17 @@
         }
       ]
     },
-    "replay": true
+    "replay": true,
+    "authorized_authority_deltas": [
+      {
+        "action": "handoff-anomaly",
+        "condition": "anomaly_persistence_min >= 45",
+        "human_authority": "approval-required",
+        "agent_authority": "autonomous",
+        "governance_reference": "aop-governance/ADR-0014",
+        "rationale": "G1 P1 authorises the agent to prepare and file the governed handoff request at the persistence boundary; the receiving ran-operations-engineer owns the subsequent decision."
+      }
+    ]
   },
   "process_alignment": {
     "process_gap": "Contribution accepted (dea-catalog-business-processes PR #233, merged 2026-11-07; dea:process-manage-ran-anomaly-triage). The catalog's workflow promotes contributions to canonical entities:process-* entries on maintainer reclassification, which is pending. On assignment, replace this gap with the published processes:process-* reference per CG-PA-4.",
@@ -293,7 +292,7 @@
   "minimum_support": 4,
   "confidence_floor": 0.8,
   "critical_variants": [
-    "escalate-anomaly",
+    "handoff-anomaly",
     "dispatch-field-crew"
   ],
   "rule_ratifications": {

@@ -1,0 +1,83 @@
+name: RAN exemplar reproduction
+
+on:
+  pull_request:
+    paths:
+      - "sop/**"
+      - "manifests/**"
+      - "corpus/**"
+      - "gate/**"
+      - "compiled/**"
+      - "reports/**"
+      - ".github/workflows/ran-reproduction.yml"
+  push:
+    branches: [main]
+    paths:
+      - "sop/**"
+      - "manifests/**"
+      - "corpus/**"
+      - "gate/**"
+      - "compiled/**"
+      - "reports/**"
+      - ".github/workflows/ran-reproduction.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  reproduce:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out exemplar
+        uses: actions/checkout@v4
+        with:
+          path: aop-examples
+      - name: Check out AOP toolchain
+        uses: actions/checkout@v4
+        with:
+          repository: agentic-operating-procedure/aop-toolkit
+          path: aop-toolkit
+      - name: Check out specification
+        uses: actions/checkout@v4
+        with:
+          repository: agentic-operating-procedure/aop-spec
+          path: aop-spec
+      - name: Check out conformance validator
+        uses: actions/checkout@v4
+        with:
+          repository: agentic-operating-procedure/aop-conformance
+          path: aop-conformance
+      - name: Check out registry
+        uses: actions/checkout@v4
+        with:
+          repository: agentic-operating-procedure/aop-registry
+          path: aop-registry
+      - name: Check out reference harness
+        uses: actions/checkout@v4
+        with:
+          repository: agentic-operating-procedure/aop-reference-harness
+          path: aop-reference-harness
+      - name: Check out evaluation
+        uses: actions/checkout@v4
+        with:
+          repository: agentic-operating-procedure/aop-evaluation
+          path: aop-evaluation
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Install validator dependency
+        run: python -m pip install jsonschema
+      - name: Run source-to-evidence reproduction gate
+        working-directory: aop-examples
+        run: python gate/reproduce.py
+      - name: Upload compiled AOP and evaluation report
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: ran-aop-reproduction-${{ github.run_id }}
+          path: |
+            aop-examples/compiled/AP-RAN-014-v022.json
+            aop-examples/reports/shadow-latest.json
+          if-no-files-found: warn
