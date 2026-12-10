@@ -122,6 +122,7 @@ def main() -> int:
     reading = compare_with_baseline(shadow, bl)
     report.append(("shadow: no authority violations", len(shadow["authority_violations"]) == 0, "%d violations" % len(shadow["authority_violations"])))
     report.append(("shadow: R1 only as approval recipient", shadow["approver_roles"] == ["ran-operations-engineer"], json.dumps(shadow["approver_roles"])))
+    report.append(("shadow: ratified P1 deltas are separately identified", len(shadow.get("authorized_deltas", [])) == 10 and all(x.get("governance_reference") == "aop-governance/ADR-0014" for x in shadow.get("authorized_deltas", [])), "%d authorised deltas" % len(shadow.get("authorized_deltas", []))))
     report.append(("shadow: agreement %s against the human baseline (band 0.85)" % shadow["agreement_rate"],
                    reading["within_band"],
                    "violations %d, conservative deviations %d" % (len(shadow["authority_violations"]), len(shadow["conservative_deviations"]))))
