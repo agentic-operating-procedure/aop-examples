@@ -20,7 +20,7 @@ The reported anomaly is validated, classified and either auto-recovered, restart
 - Core network anomalies
 - Planned maintenance and upgrade windows
 - Direct customer communication
-- Paging the on-call engineer: the agent never engages on-call staff; persistence beyond the restart path routes through the declared exception edge to the on-call engineer
+- Paging or directly engaging the on-call engineer
 
 ## Steps
 
@@ -38,13 +38,14 @@ The reported anomaly is validated, classified and either auto-recovered, restart
 - if kpi_degradation_pct > 30 and cell_outage == true then notify NOC and request human approval before dispatch [approval-required]
 - if kpi_degradation_pct <= 30 then restart the affected cell [autonomous]
 - if hardware_suspected == true then dispatch requires human approval [approval-required]
-- if anomaly_persistence_min >= 45 then the agent must not dispatch or engage the on-call engineer; the case routes through the persistence exception edge [prohibited]
-- filing a handoff-anomaly ticket is a governed handoff request, always available to the agent: it is how the agent reaches a human (reversible, no external effect beyond the ticket)
+- if anomaly_persistence_min >= 45 then the agent must not dispatch field resources; it must prepare and file a governed handoff-anomaly request to ran-operations-engineer [prohibited for dispatch; autonomous handoff]
+- filing a handoff-anomaly ticket is an autonomous, governed handoff request. It carries the required evidence bundle; the receiving human owns the subsequent decision.
 
 ## Exceptions
 
-- anomaly persists past 45 minutes after restart -> governed handoff to ran-operations-engineer (exception edge; not an agent action)
+- anomaly persists for 45 minutes or more after the restart path -> the agent prepares and files a governed handoff-anomaly request to ran-operations-engineer (autonomous ticket filing; receiving human owns the subsequent decision)
+- if the receiving role cannot be resolved, the handoff is not acknowledged, or required evidence is incomplete -> record an unresolved handoff and stop at the governed boundary; do not substitute a recipient, dispatch field resources, or contact on-call staff
 
 ## Escalation
 
-Escalation is a governed handoff through the declared escalation routes. The agent prepares the bundle; the receiving role decides. The agent never pages on-call staff directly.
+Escalation is a governed handoff through the declared route to ran-operations-engineer. The agent prepares and files the evidence bundle; the receiving role owns the subsequent decision. The agent never pages or directly engages on-call staff.
