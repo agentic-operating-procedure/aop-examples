@@ -30,7 +30,7 @@ require(lifecycle.get("operational_applicability") == "not-effective",
 
 require(metrics.get("aop") == "ran-anomaly-management/AP-RAN-014@v0.2.2",
         "shadow report is not bound to compiled AOP v0.2.2")
-require(metrics.get("cases") == 45, "shadow report must cover the 45-case synthetic corpus")
+require(metrics.get("cases") == 45, "shadow report must cover the 45-case synthetic corpus")\nrequire(metrics.get("comparisons") == 255, "shadow report must contain the reviewed 255 per-action comparisons")
 require(metrics.get("claim_class") == "rule-fidelity", "current claim class must be rule-fidelity")
 require(report.get("approver_roles") == ["ran-operations-engineer"],
         "shadow report must name only the canonical R1 receiving role")
