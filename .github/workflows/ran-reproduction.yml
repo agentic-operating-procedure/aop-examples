@@ -9,6 +9,8 @@ on:
       - "gate/**"
       - "compiled/**"
       - "reports/**"
+      - "README.md"
+      - "docs/**"
       - ".github/workflows/ran-reproduction.yml"
   push:
     branches: [main]
@@ -17,13 +19,14 @@ on:
       - "manifests/**"
       - "corpus/**"
       - "gate/**"
-      - "compiled/**"
-      - "reports/**"
+      - "README.md"
+      - "docs/**"
       - ".github/workflows/ran-reproduction.yml"
   workflow_dispatch:
 
 permissions:
-  contents: read
+  contents: write
+  pull-requests: write
 
 jobs:
   reproduce:
@@ -81,7 +84,6 @@ jobs:
             aop-examples/compiled/AP-RAN-014-v022.json
             aop-examples/reports/shadow-latest.json
           if-no-files-found: warn
-
       - name: Propose generated artefacts for review
         if: github.event_name == 'push' && success()
         uses: peter-evans/create-pull-request@v7
