@@ -75,6 +75,9 @@ jobs:
       - name: Run source-to-evidence reproduction gate
         working-directory: aop-examples
         run: python gate/reproduce.py
+      - name: Check source, generated evidence and publication narrative
+        working-directory: aop-examples
+        run: python gate/check_publication.py
       - name: Upload compiled AOP and evaluation report
         if: always()
         uses: actions/upload-artifact@v4
