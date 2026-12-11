@@ -79,7 +79,8 @@ The latest successful shadow reproduction is bound to `AP-RAN-014@v0.2.2` and th
 
 | Measure | Result |
 |---|---:|
-| Per-action comparisons | 255 |\n| Agreement against the human baseline | 1.0 |
+| Per-action comparisons | 255 |
+| Agreement against the human baseline | 1.0 |
 | Authority violations | 0 |
 | Conservative deviations | 15 |
 | G1-authorized deltas, separately identified | 10 |
