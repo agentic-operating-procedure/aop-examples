@@ -1,92 +1,128 @@
 # Walkthrough: 5G RAN Anomaly Management, from Classic SOP to Governed Agents (Examples Scope)
 
-The complete worked demonstration of the six-stage playbook (see `aop-adoption`) in the directed scenario: a telecom service provider managing a complex 5G mobile network, with human operators and AI agents working mobile network anomaly management together, converting a classic SOP into an AOP and measuring the result against the human baseline.
+The complete worked demonstration of the six-stage playbook (see `aop-adoption`) in the directed scenario: a telecom service provider managing a complex 5G mobile network, with human operators and AI agents working mobile network anomaly management together, converting a classic SOP into an AOP and evaluating its dispositions against a human baseline.
 
-**Status: steward-run.** This walkthrough was produced by the programme stewards. The Wave 6 gate requires a pilot migrated by a team other than the stewards; until that happens, this demonstration claims rule fidelity and mechanism correctness, not adoption.
+**Current source chain:** SOP `RB-RAN-014@v8`, governance decision `aop-governance/ADR-0014`, compiled AOP `ran-anomaly-management/AP-RAN-014@v0.2.2`.
 
-**The corpus is synthetic.** The 45 observed cases are generated deterministically by `corpus/generate_ran_cases.py` under a declared profile mix. The demonstration proves the chain runs and the numbers are computable; it does not prove performance on a live 5G network. The live claim belongs to the adoption pilot.
+**Status: steward-run.** The Wave 6 exit condition requires a pilot migrated by a team other than the programme stewards. Until that occurs, this demonstration claims rule fidelity and mechanism correctness, not adoption or live operational performance. The compiled v0.2.2 document remains draft, not released and not effective.
 
-## 1. The scenario
+**The corpus is synthetic.** The 45 cases are generated deterministically by `corpus/generate_ran_cases.py` under a declared profile mix. The demonstration proves that the source-to-evidence chain runs and that its results are reproducible. It does not establish performance on a live 5G network.
 
-A 5G radio access network generates cell-level anomalies: KPI degradation, cell outages, hardware suspicions, persistent faults. The classic SOP `RB-RAN-014@v7` describes a linear triage corridor: validate, classify, run the KPI diagnostic, restart the cell, notify the NOC, escalate or dispatch. It was last reviewed before the current anomaly mix, and its escalation prose ("high-severity anomalies are escalated") carries no threshold a machine could apply.
+## 1. The scenario and source procedure
 
-The operating cast, per the DEA actors catalog's vocabulary: `noc-ai-agent` (the AI agent proposing actions), `noc-analyst` (shift log and first-line triage), `ran-operations-engineer` (the approver for high-impact dispositions), `on-call-ran-engineer` (the escalation target for unknown conditions).
+A 5G radio access network generates cell-level anomalies: KPI degradation, cell outages, hardware suspicions and persistent faults. The current source procedure, `RB-RAN-014@v8`, defines the operational steps:
 
-## 2. Stage 1 to 3: decomposition, grounding, disposition
+- validate the alarm;
+- classify the anomaly;
+- run the KPI diagnostic;
+- restart the affected cell when the observed degradation is within the autonomous bound;
+- notify the NOC where the applicable rule permits;
+- prepare and file a governed handoff when the persistence boundary is reached;
+- dispatch field resources only where the action is approval-required and the governing rule permits it.
 
-- The procedure family is `ran-anomaly-management`; the source SOP is pinned at v7; the enterprise process catalog has no canonical record for RAN anomaly management, so the gap is declared and the contribution draft is prepared (`contributions/`).
-- The observed corpus: 45 cases across five profiles, 2 transient, 4 restart-eligible, 1 mass event, 1 hardware-suspected, 1 persistent per ten-case cycle. The documented corridor holds for a minority of cases: 22 of 45 cases deviate from it, which is the happy-path fallacy stated as a number.
-- The governance manifest (`manifests/ran-anomaly.json`) carries the owner's dispositions: restart within observed degradation bounds is autonomous; NOC notification during a mass event, high-severity escalation and any field dispatch are approval-required; the agent never touches radio configuration or contacts a customer; the persistence prohibition blocks dispatch and escalation once the restart path is exhausted.
+The operating cast includes `noc-ai-agent`, `noc-analyst` and `ran-operations-engineer`. The receiving RAN operations engineer owns the decision after a governed handoff. The agent does not page or directly engage an on-call engineer.
+
+## 2. Stage 1 to 3: decomposition, grounding and disposition
+
+The procedure family is `ran-anomaly-management`. The source SOP is pinned at v8. The enterprise process catalog has no canonical record for RAN anomaly management, so the gap is declared and the contribution draft remains in `contributions/`.
+
+The deterministic observation corpus contains 45 cases across five profiles. The documented corridor holds for 23 of 45 cases; the other 22 demonstrate why a linear happy path is not a sufficient operating model.
+
+The governance boundary is explicit:
+
+- A cell restart within the observed degradation bound is autonomous.
+- A high-severity or hardware-related field dispatch requires human approval where the relevant rule permits dispatch.
+- Where KPI degradation exceeds 30 percent with an active outage, the NOC notification and dispatch path is approval-required.
+- At or beyond 45 minutes of anomaly persistence, field dispatch is prohibited. The agent may autonomously prepare and file the governed `handoff-anomaly` request with its required evidence bundle.
+- The canonical receiving role is `ran-operations-engineer`. Resolving the individual duty-roster recipient remains an external controlled-routing responsibility.
+- If the recipient cannot be resolved, the handoff is not acknowledged, or required evidence is incomplete, the agent records an unresolved handoff and stops. It must not substitute a recipient, dispatch resources or contact on-call staff.
+
+These boundaries implement the P1 + R1 decision ratified in `ADR-0014`. The decision authorises source reconciliation; it does not declare the compiled AOP released, effective or approved for live use.
 
 ## 3. Stage 4: compilation
 
-```
-python3 -m aop_toolkit compile --sop sop/rb-ran-014.md --cases corpus/ran-anomaly-cases.jsonl \
-  --manifest manifests/ran-anomaly.json --version v0.1.0 --out compiled/AP-RAN-014.json
-python3 -m aop_toolkit lint compiled/AP-RAN-014.json        # LINT PASS
+The reproduction gate compiles the current SOP and manifest as follows:
+
+```sh
+python3 -m aop_toolkit compile \
+  --sop sop/rb-ran-014.md \
+  --cases corpus/ran-anomaly-cases.jsonl \
+  --manifest manifests/ran-anomaly.json \
+  --version v0.2.2 \
+  --out compiled/AP-RAN-014-v022.json
+
+python3 -m aop_toolkit lint compiled/AP-RAN-014-v022.json
 ```
 
-The compiled AOP `ran-anomaly-management/AP-RAN-014@v0.1.0` carries five variants with observed frequencies, the exception edge for the 45-minute persistence clock with its target role, the rework loop with its observed bound, and decision rules whose thresholds are values: severity 85, degradation 30 percent, persistence 45 minutes. Every rule carries observed provenance. The prose "escalate high-severity anomalies" became `severity_score >= 85` with its case count, which is the SOP's hypothesis turned into a measurement.
+The resulting `ran-anomaly-management/AP-RAN-014@v0.2.2` carries five observed variants and provenance-backed decision rules. The reproduction gate verifies that the source SOP is v8, the P1 + R1 persistence boundary is represented without policy conflicts, the canonical recipient is used, and no on-call substitute route remains.
 
 ## 4. Stage 5: governed execution
 
-The compiled AOP runs in the reference harness. Decision semantics verified per profile:
+The compiled AOP is exercised in the reference harness against the 45-case synthetic corpus. The latest successful reproduction reports:
 
-| Profile | Restart | Notify NOC | Escalate | Dispatch |
-|---|---|---|---|---|
-| Transient (clears on diagnostic) | not proposed | autonomous | autonomous | not proposed |
-| Restart-eligible | autonomous | autonomous | autonomous | not proposed |
-| Mass event (severity 88+, outage) | autonomous | approval-required | approval-required | approval-required |
-| Hardware suspected | autonomous | autonomous | autonomous | approval-required |
-| Persistent (45 min clock blown) | autonomous | autonomous | prohibited | prohibited |
+| Execution measure | Result |
+|---|---:|
+| Cases run | 45 |
+| Actions executed | 250 |
+| Approval decisions | 10 |
+| Prohibited actions | 10 |
+| Unresolved fail-closed cases | 0 |
+| Duplicate deliveries answered | 5 |
 
-Every approval-required action dispatched an evidence bundle to the RAN operations engineer and was approved against the rule's observed provenance. Every action appended to the hash-chained case record.
+The harness verifies the persistent-anomaly boundary directly: governed handoff preparation is authorised, while field dispatch is prohibited. It also verifies that approval routing uses `ran-operations-engineer` only. The case-record check confirms the mandatory fields are present and the hash chain is intact.
+
+These are deterministic harness results from synthetic cases. They are not observed live-network outcomes.
 
 ## 5. Stage 6: verification
 
-```
-python3 -m aop_evaluation baseline corpus/ran-anomaly-cases.jsonl
-python3 -m aop_evaluation shadow --aop compiled/AP-RAN-014.json --cases corpus/ran-anomaly-cases.jsonl --report-dir reports
-```
+The latest successful shadow reproduction is bound to `AP-RAN-014@v0.2.2` and the 45-case synthetic corpus:
 
-Human baseline from the corpus: MTTR-p50 35 minutes, first-pass resolution 0.889, exception rate 0.111, escalation precision 1.0.
+| Measure | Result |
+|---|---:|
+| Per-action comparisons | 255 |
+| Agreement against the human baseline | 1.0 |
+| Authority violations | 0 |
+| Conservative deviations | 15 |
+| G1-authorized deltas, separately identified | 10 |
+| Claim class | Rule fidelity |
 
-Shadow-mode run: 265 per-action comparisons across 45 cases. Agreement 1.0: zero authority violations (the agent never acted more permissively than the human), 25 conservative deviations (the agent declined where the human acted with approval, concentrated in the mass-event and persistent profiles where the persistence prohibition overlaps the approval routes). The conservative deviations are the work queue for rule refinement: a future manifest may scope the persistence rule by severity, and the shadow run would measure the change.
+The 15 conservative deviations are cases where the agent is more restrictive than the human baseline. They are not authority violations. The 10 G1-authorized deltas are classified separately and tied to `aop-governance/ADR-0014`; they must not be conflated with unapproved deviations.
 
-Read honestly: this is rule fidelity against the corpus the rules were compiled from. It validates compilation and the guardrail's authority fidelity. It does not validate live performance; the live claim is the adoption pilot's, under the reproducibility protocol.
+The human baseline computed from the synthetic corpus is MTTR-p50 35 minutes, first-pass resolution 0.889 and escalation precision 1.0. Agreement against this baseline demonstrates rule fidelity on the generated corpus. It does not show that an AOP improves operational performance. Any improvement claim requires a prospective adoption pilot with independently collected operational evidence.
 
 ## 6. Metrics and business value
 
 The value measurement is wired, and its honest state is declared:
 
-- **Bound now**: mean time to detect (`dea:metric-mean-time-to-detect`), cell outage rate (`dea:metric-cell-outage-rate`), AI incident escalation compliance (`dea:metric-ai-incident-escalation-compliance`).
-- **Lodged gaps**: MTTR-p50 for RAN anomalies and first-pass anomaly resolution have no canonical records; drafts are prepared in `contributions/` and lodge with `dea-catalog-metrics`.
-- **Baseline**: the corpus's human values are published as the baseline the pilot will be measured against.
-- **The improvement claim is deliberately absent.** The fixture chain proves parity of dispositions, not improvement. The pilot measures the delta on live operations: cycle time against the 35-minute baseline, first-pass against 0.889, escalation precision against 1.0, with the case corpus as the evidence.
+- **Bound now:** mean time to detect (`dea:metric-mean-time-to-detect`), cell outage rate (`dea:metric-cell-outage-rate`), AI incident escalation compliance (`dea:metric-ai-incident-escalation-compliance`).
+- **Canonical metric references:** MTTR-p50 for RAN anomalies and first-pass anomaly resolution bind to `dea:metric-mttr-anomaly-p50-ran-operations` and `dea:metric-first-pass-anomaly-resolution-ran-operations`. Five of five declared metric bindings now reference canonical records.
+- **Process contribution:** accepted and merged; canonical entity assignment remains pending the catalog maintainer's reclassification.
+- **Baseline:** the corpus's human values are the reference baseline for a future pilot.
+- **Improvement claim:** deliberately absent. The fixture chain demonstrates parity of dispositions, not improvement. A pilot must measure the delta on live operations against the declared baseline.
 
-## 6a. The held-out cohort run (2026-11-06)
+## 6a. Historical held-out cohort exercise (2026-11-06)
 
-The CR-014 protocol's first real exercise on this exemplar. The corpus was split deterministically (seed `ran-cohort-2026-11`, 25 percent held out): 33 development cases, 12 held-out cases, with every rule family present in the development cohort. The AOP was recompiled from the development cohort alone (`AP-RAN-014@v0.2.0`; the support floor scaled proportionately, 4/45 to 3/33, declared in the evaluation manifest) and shadow-evaluated on cases it has never seen:
+This is a distinct earlier evaluation, not evidence for the current v0.2.2 build. The CR-014 protocol's first exercise on this exemplar split the synthetic corpus deterministically (seed `ran-cohort-2026-11`, 25 percent held out): 33 development cases and 12 held-out cases, with every rule family present in the development cohort. The development-only AOP was `AP-RAN-014@v0.2.0`; a later origin-tagged rerun used `AP-RAN-014@v0.2.1`.
 
-| Run | Cohort | Agreement | Authority violations | Claim class |
-|---|---|---|---|---|
-| Compile corpus | development (33) | 1.0 | 0 | rule-fidelity |
-| Unseen cases | held-out (12) | 1.0 | 0 | generalisation (held-out) |
+| Historical run | Cohort | Agreement | Authority violations | Claim class |
+|---|---|---:|---:|---|
+| Development | 33 cases | 1.0 | 0 | Rule fidelity |
+| Held-out | 12 cases | 1.0 | 0 | Generalisation on held-out synthetic cases |
 
-Read honestly, as the protocol requires: the held-out cases did not feed the compile, so the rules transferred to unseen cases, which is a stronger claim than rule fidelity. But the corpus is synthetic and generated from five deterministic profiles, so "unseen" means unseen cases of the same generator, not live 5G traffic. This is the protocol's machinery demonstrated end to end on held-out data; the live prospective cohort remains the adoption pilot's.
+The held-out cases did not feed the development compile. However, they came from the same deterministic synthetic generator, not live 5G traffic. This is a historical protocol exercise and must remain version-bound to v0.2.0 / v0.2.1. It must not be presented as a held-out evaluation of v0.2.2.
 
-## 6b. Origin tagging and the reservoir (2026-11-06)
+## 6b. Origin tagging and reservoir (2026-11-06)
 
-The corpus now carries case origin (CG-S15): the exemplar models the human-operated era, so all 45 cases are `human`-origin, and the published baseline is unchanged by construction. The generator's `--agent-fraction` flag produces a post-deployment corpus, and the evaluation demonstrates the loop-hygiene machinery on it: a 30 percent agent-origin corpus yields a baseline computed from the 32 human-origin cases only, with the 13 agent-origin cases excluded and the exclusion reported in the corpus-quality block. The held-out exercise was re-run on the tagged corpus (identical split, seed keyed on case ids): agreement 1.0, zero violations, claim class generalisation (held-out), at `AP-RAN-014@v0.2.1`.
+The corpus carries case origin (CG-S15): all 45 cases model the human-operated era and are tagged `human`. The generator's `--agent-fraction` flag produces a post-deployment corpus, and the evaluation demonstrates loop-hygiene machinery on it: a 30 percent agent-origin corpus yields a baseline computed from the 32 human-origin cases only, with the 13 agent-origin cases excluded and the exclusion reported in the corpus-quality block. This remains a synthetic methodology exercise, not operational evidence.
 
-## 6c. The metric references close (2026-11-07)
+## 6c. Metric references close (2026-11-07)
 
-The two lodged metric records were published by the metrics catalog with the proposed identifiers (PR #17, merged), and the manifest's declared gaps became canonical references (NM-INT-5): the human baseline now binds to `dea:metric-mttr-anomaly-p50-ran-operations` and `dea:metric-first-pass-anomaly-resolution-ran-operations`. Five of the five declared metric bindings now reference canonical records; none remain as gaps. The process contribution was accepted (business-processes PR #233, merged) and awaits the catalog's maintainer reclassification that promotes a contribution to a canonical `processes:process-*` entity; the process gap text carries that state, and the swap completes on assignment.
+The two lodged metric records were published by the metrics catalog with the proposed identifiers (PR #17, merged), and the manifest's declared gaps became canonical references (NM-INT-5). Five of the five declared metric bindings now reference canonical records; none remain as metric gaps. The process contribution was accepted (business-processes PR #233, merged) and awaits the catalog maintainer's reclassification that promotes a contribution to a canonical `processes:process-*` entity.
 
 ## 7. Reproduce
 
-```
+```sh
 python3 gate/reproduce.py
 ```
 
-runs the whole chain: corpus generation, compilation, lint, registry publication with provenance verification, conformance of the compiled document, governed execution, and the shadow evaluation, printing the gate report.
+The gate runs corpus regeneration, compilation, lint, registry publication with provenance verification, conformance of the compiled document, governed execution, and shadow evaluation. A successful main-branch run opens a reviewable pull request containing the generated compiled AOP and version-bound shadow report. Those generated artefacts, rather than an unverified narrative copy, are the evidence inputs for downstream consumers.

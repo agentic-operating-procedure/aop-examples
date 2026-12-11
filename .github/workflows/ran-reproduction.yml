@@ -9,6 +9,8 @@ on:
       - "gate/**"
       - "compiled/**"
       - "reports/**"
+      - "README.md"
+      - "docs/**"
       - ".github/workflows/ran-reproduction.yml"
   push:
     branches: [main]
@@ -17,13 +19,14 @@ on:
       - "manifests/**"
       - "corpus/**"
       - "gate/**"
-      - "compiled/**"
-      - "reports/**"
+      - "README.md"
+      - "docs/**"
       - ".github/workflows/ran-reproduction.yml"
   workflow_dispatch:
 
 permissions:
-  contents: read
+  contents: write
+  pull-requests: write
 
 jobs:
   reproduce:
@@ -72,6 +75,9 @@ jobs:
       - name: Run source-to-evidence reproduction gate
         working-directory: aop-examples
         run: python gate/reproduce.py
+      - name: Check source, generated evidence and publication narrative
+        working-directory: aop-examples
+        run: python gate/check_publication.py
       - name: Upload compiled AOP and evaluation report
         if: always()
         uses: actions/upload-artifact@v4
@@ -81,3 +87,27 @@ jobs:
             aop-examples/compiled/AP-RAN-014-v022.json
             aop-examples/reports/shadow-latest.json
           if-no-files-found: warn
+      - name: Propose generated artefacts for review
+        if: github.event_name == 'push' && success()
+        uses: peter-evans/create-pull-request@v7
+        with:
+          token: ${{ secrets.GITHUB_TOKEN }}
+          branch: generated/ran-aop-v022
+          delete-branch: true
+          commit-message: "Publish reconciled RAN AOP v0.2.2 and shadow evidence"
+          title: "Publish reconciled RAN AOP v0.2.2 and shadow evidence"
+          body: |
+            ## Generated evidence publication
+
+            This pull request contains the compiled AOP and shadow report produced by the successful source-to-evidence reproduction gate on `main`.
+
+            - Source SOP: `RB-RAN-014@v8`
+            - Governance: `aop-governance/ADR-0014`
+            - Compiled AOP: `AP-RAN-014@v0.2.2`
+            - Lifecycle: draft, not released, not effective
+            - Cohort: 45 deterministic synthetic cases
+
+            These artefacts demonstrate steward-run rule fidelity and mechanism correctness. They do not establish adoption, live performance or approval for operational use.
+          add-paths: |
+            compiled/AP-RAN-014-v022.json
+            reports/shadow-latest.json

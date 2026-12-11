@@ -25,23 +25,32 @@
 
 **Steward-run.** The Wave 6 exit condition, a pilot migrated by a team other than the programme stewards, is not yet met. The demonstration claims rule fidelity and mechanism correctness; it does not claim adoption or live performance. The observation corpus is synthetic and deterministic.
 
+The current source chain is SOP `RB-RAN-014@v8`, governance decision `aop-governance/ADR-0014`, and compiled AOP `ran-anomaly-management/AP-RAN-014@v0.2.2`. The compiled document remains **draft, not released and not effective**. Its reproduction evidence is steward-run and must not be interpreted as approval for live operational use.
+
 ## The exemplar at a glance
 
-| Stage | Result |
+| Stage | Current, version-bound result |
 |---|---|
-| Classic SOP | `RB-RAN-014@v7`, linear corridor, prose escalation, reviewed before the current anomaly mix |
-| Observed corpus | 45 cases, 5 profiles; the documented path holds for 23 of 45: the happy-path fallacy stated as a number |
-| Compiled AOP | `ran-anomaly-management/AP-RAN-014@v0.1.0`: 5 variants with frequencies, thresholds at severity 85, degradation 30 percent, persistence 45 minutes, every rule provenance-backed |
-| Governed execution | 45 cases in the harness: 245 actions, 10 approvals with evidence bundles, 20 prohibited, complete hash-chained case record |
-| Shadow evaluation | Agreement 1.0, zero authority violations, 25 conservative deviations surfaced for rule refinement |
-| Human baseline | MTTR-p50 35 min, first-pass 0.889, escalation precision 1.0 |
-| Metric bindings | 5 canonical `dea:metric-*` references (the two lodged records are published); the process contribution is accepted and awaits canonical entity assignment; the improvement claim deliberately absent until the live pilot |
+| Classic SOP | `RB-RAN-014@v8`; governed human handoff replaces direct on-call engagement |
+| Governance | `ADR-0014` ratifies P1 + R1: autonomous preparation and filing of the evidence-backed handoff to `ran-operations-engineer`; field dispatch remains prohibited at the 45-minute persistence boundary |
+| Observed corpus | 45 deterministic synthetic cases across five profiles; the documented corridor holds for 23 of 45 cases |
+| Compiled AOP | `ran-anomaly-management/AP-RAN-014@v0.2.2`; five observed variants; source SOP v8; no policy conflicts; draft / not released / not effective |
+| Governed execution | 45 cases; 250 actions; 10 approval decisions; 10 prohibited actions; complete case records with an intact hash chain |
+| Shadow evaluation | Bound to `AP-RAN-014@v0.2.2`; 255 per-action comparisons; agreement 1.0; zero authority violations; 15 conservative deviations; 10 G1-authorized deltas reported separately |
+| Human baseline | MTTR-p50 35 min, first-pass resolution 0.889, escalation precision 1.0 |
+| Metric bindings | Five canonical `dea:metric-*` references; the process contribution is accepted and awaits canonical entity assignment; no operational improvement claim is made |
+
+The 15 conservative deviations are not authority violations. They identify cases where the agent's disposition is more restrictive than the human baseline. The 10 G1-authorized deltas are separately classified under `ADR-0014`; they must not be counted as unapproved policy violations.
+
+The earlier held-out cohort exercise at `AP-RAN-014@v0.2.0` / `v0.2.1` is a separate historical evaluation. Its 33-development / 12-held-out result is not evidence for the current v0.2.2 build. The current v0.2.2 reproduction uses the full 45-case synthetic corpus and is a rule-fidelity demonstration, not a held-out generalisation claim.
 
 ## Reproduce
 
 ```
 python3 gate/reproduce.py
 ```
+
+The gate regenerates the compiled AOP and shadow report, checks specification lint and conformance, verifies registry provenance, exercises the authority boundary, and validates the execution record. The GitHub Actions workflow publishes the generated v0.2.2 AOP and report through a reviewable pull request after a successful main-branch reproduction.
 
 ## Documents
 

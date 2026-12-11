@@ -6,6 +6,8 @@ All notable changes to this repository are documented here. Format follows [Keep
 
 ### Changed
 
+- Reconciled the current 5G RAN walkthrough to SOP v8 and G1 decision ADR-0014; documented the v0.2.2 steward-run evidence separately from the historical v0.2.0/v0.2.1 held-out exercise.
+- The reproduction workflow now proposes generated compiled AOP and shadow-report artefacts through a reviewable pull request after a successful main-branch run.
 - Licence switched from MIT to Apache-2.0 (CR-046).
 
 ## [0.4.0] - 2026-11-08
