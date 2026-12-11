@@ -17,7 +17,7 @@ def require(condition: bool, message: str) -> None:
 
 aop = json.loads(DATA.read_text())
 report = json.loads(REPORT.read_text())
-metrics = report.get("metrics", {})
+metrics = report
 
 require(aop.get("version") == "v0.2.2", "compiled AOP is not v0.2.2")
 require(aop.get("provenance", {}).get("source_sop") == "ran-anomaly-management/RB-RAN-014@v8",
