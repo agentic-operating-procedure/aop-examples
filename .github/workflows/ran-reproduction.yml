@@ -92,6 +92,7 @@ jobs:
         uses: peter-evans/create-pull-request@v7
         with:
           token: ${{ secrets.GITHUB_TOKEN }}
+          path: aop-examples
           branch: generated/ran-aop-v022
           delete-branch: true
           commit-message: "Publish reconciled RAN AOP v0.2.2 and shadow evidence"
