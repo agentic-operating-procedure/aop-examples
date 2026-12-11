@@ -36,7 +36,7 @@ The current source chain is SOP `RB-RAN-014@v8`, governance decision `aop-govern
 | Observed corpus | 45 deterministic synthetic cases across five profiles; the documented corridor holds for 23 of 45 cases |
 | Compiled AOP | `ran-anomaly-management/AP-RAN-014@v0.2.2`; five observed variants; source SOP v8; no policy conflicts; draft / not released / not effective |
 | Governed execution | 45 cases; 250 actions; 10 approval decisions; 10 prohibited actions; complete case records with an intact hash chain |
-| Shadow evaluation | Bound to `AP-RAN-014@v0.2.2`; agreement 1.0; zero authority violations; 15 conservative deviations; 10 G1-authorized deltas reported separately |
+| Shadow evaluation | Bound to `AP-RAN-014@v0.2.2`; 255 per-action comparisons; agreement 1.0; zero authority violations; 15 conservative deviations; 10 G1-authorized deltas reported separately |
 | Human baseline | MTTR-p50 35 min, first-pass resolution 0.889, escalation precision 1.0 |
 | Metric bindings | Five canonical `dea:metric-*` references; the process contribution is accepted and awaits canonical entity assignment; no operational improvement claim is made |
 
