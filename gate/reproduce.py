@@ -125,8 +125,8 @@ def main() -> int:
     bl = baseline(case_list)
     shadow = shadow_evaluate(str(compiled), str(cases), str(HARNESS_HOME))
     reading = compare_with_baseline(shadow, bl)
-    report.append(("shadow: report bound to AP-RAN-014@v0.2.2", shadow.get("aop") == "ran-anomaly-management/AP-RAN-014@v0.2.2", str(shadow.get("aop"))))
-    report.append(("shadow: full 45-case corpus", shadow.get("cases") == len(case_list) == 45, "%d cases" % shadow.get("cases", 0)))
+    report.append(("shadow: report bound to AP-RAN-014@v0.2.2", shadow.get("metrics", {}).get("aop") == "ran-anomaly-management/AP-RAN-014@v0.2.2", str(shadow.get("metrics", {}).get("aop"))))
+    report.append(("shadow: full 45-case corpus", shadow.get("metrics", {}).get("cases") == len(case_list) == 45, "%d cases" % shadow.get("metrics", {}).get("cases", 0)))
     report.append(("shadow: no authority violations", len(shadow["authority_violations"]) == 0, "%d violations" % len(shadow["authority_violations"])))
     report.append(("shadow: R1 only as approval recipient", shadow["approver_roles"] == ["ran-operations-engineer"], json.dumps(shadow["approver_roles"])))
     report.append(("shadow: ratified P1 deltas are separately identified", len(shadow.get("authorized_deltas", [])) == 10 and all(x.get("governance_reference") == "aop-governance/ADR-0014" for x in shadow.get("authorized_deltas", [])), "%d authorised deltas" % len(shadow.get("authorized_deltas", []))))
@@ -151,7 +151,7 @@ def main() -> int:
     print("a team other than the programme stewards) is not yet met; this")
     print("demonstration claims rule fidelity and mechanism correctness, not")
     print("adoption or live performance.")
-    print("EVIDENCE BINDING: %s; source SOP %s; %d cases; %d shadow comparisons; %d conservative deviations; %d separately authorised deltas." % (aop.get("aop", "unknown") + "@" + aop.get("version", "unknown"), aop.get("provenance", {}).get("source_sop", "unknown"), len(case_list), len(shadow.get("per_case", [])), len(shadow.get("conservative_deviations", [])), len(shadow.get("authorized_deltas", []))))
+    print("EVIDENCE BINDING: %s; source SOP %s; %d cases; %d shadow comparisons; %d conservative deviations; %d separately authorised deltas." % (aop.get("aop", "unknown") + "@" + aop.get("version", "unknown"), aop.get("provenance", {}).get("source_sop", "unknown"), len(case_list), shadow.get("metrics", {}).get("comparisons", len(shadow.get("metrics", {}).get("per_case", []))), len(shadow.get("conservative_deviations", [])), len(shadow.get("authorized_deltas", []))))
     print("GATE %s" % ("PASS" if passed else "FAIL"))
     return 0 if passed else 1
 
