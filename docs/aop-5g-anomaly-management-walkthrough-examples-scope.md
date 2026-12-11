@@ -79,13 +79,13 @@ The latest successful shadow reproduction is bound to `AP-RAN-014@v0.2.2` and th
 
 | Measure | Result |
 |---|---:|
-| Agreement against the human baseline | 1.0 |
+| Per-action comparisons | 255 |\n| Agreement against the human baseline | 1.0 |
 | Authority violations | 0 |
 | Conservative deviations | 15 |
 | G1-authorized deltas, separately identified | 10 |
 | Claim class | Rule fidelity |
 
-The 15 conservative deviations are cases where the agent is more restrictive than the human baseline. They are not authority violations. The 10 deltas explicitly authorised by the G1 decision are classified separately and tied to `aop-governance/ADR-0014`; they must not be conflated with unapproved deviations.
+The 15 conservative deviations are cases where the agent is more restrictive than the human baseline. They are not authority violations. The 10 G1-authorized deltas are classified separately and tied to `aop-governance/ADR-0014`; they must not be conflated with unapproved deviations.
 
 The human baseline computed from the synthetic corpus is MTTR-p50 35 minutes, first-pass resolution 0.889 and escalation precision 1.0. Agreement against this baseline demonstrates rule fidelity on the generated corpus. It does not show that an AOP improves operational performance. Any improvement claim requires a prospective adoption pilot with independently collected operational evidence.
 
